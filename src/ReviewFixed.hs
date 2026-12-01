@@ -43,7 +43,7 @@ parseLine line = do
 -- d) Remove use of head into safe selection with correct descending order
 countGroup :: [String] -> Maybe (String,Int)
 countGroup [] = Nothing
-countGroup (name:rest) = Just (name, 1 + length rest)
+countGroup (n:ns) = Just (n, 1 + length ns)
 
 topRestaurant :: [Order] -> Maybe (String,Int)
 topRestaurant os =
