@@ -162,7 +162,7 @@ ordersWithDiscount :: [Order] -> [(Discount, Double)]
 ordersWithDiscount orders = map (\order -> ( discountOffer order, discountAmount (orderValue order) (discountOffer order))) (discountedOrderList orders)
 
 discountTotals :: [Order] -> [(Discount, Double)]
-discountTotals orders = groupAggregate fst (sumCalc snd) (ordersWithDiscount orders)
+discountTotals orders = sortOn fst(groupAggregate fst (sumCalc snd) (ordersWithDiscount orders)) -- sorts discount first 
 
 -- | The offer type with the largest total discount (Nothing if none).
 costliestOffer :: [Order] -> Maybe (Discount, Double)
@@ -192,3 +192,8 @@ lossPercentage orders = average (\order -> if orderProfit order < 0 then 100 els
 --   ties broken by Restaurant ID ascending.
 topProfitRestaurants :: Int -> [Order] -> [(String, Double)]
 topProfitRestaurants n orders = topNBy (compDescKey snd) n (sortOn fst (groupAggregate restaurantId (sumCalc orderProfit) orders))
+
+-- | Profitability Suggestion -  In one or two sentences, suggest which single change (e.g. a higher commission, or limiting one offer type) would help profitability most, using your numbers.
+-- I suggest reducing the 15% discount offer because it has the highest total discount cost of ₹29,939.70, 
+-- while the platform currently faces a total loss of ₹34,051.85. 
+-- Limiting this offer could help reduce expenses and improve overall profitability.

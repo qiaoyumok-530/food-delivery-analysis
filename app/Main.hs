@@ -5,7 +5,7 @@ module Main (main) where
 import System.Environment (getArgs)
 import System.IO (hPutStrLn, stderr)
 
-import Analysis ()
+import Analysis 
 
 main :: IO ()
 main = do
@@ -14,5 +14,26 @@ main = do
     [path] -> do
       contents <- readFile path
       putStrLn ("Loaded " ++ show (length (lines contents)) ++ " lines from " ++ path)
+      let (orders, skipped) = parseOrders contents
+
+      putStrLn "=== Q1: Orders by Payment Method ==="
+      print (ordersByPayment orders)
+
+      putStrLn "=== Q2: Discount Analysis ==="
+      putStrLn "Total discount by offer type:"
+      mapM_ print (discountTotals orders)
+      putStrLn "Costliest discount offer:"
+      print (costliestOffer orders)
+      putStrLn "Average discount per order:"
+      print (averageDiscount orders)
+
+      putStrLn "=== Q3: Profitability Analysis"
+      putStrLn "Total platform profit or loss:"
+      print (totalProfit orders)
+      putStrLn "Percentage of loss-making orders:"
+      print (lossPercentage orders)
+      putStrLn "Top 3 restaurants by total profit:"
+      mapM_ print (topProfitRestaurants 3 orders)
+      
       -- TODO: parse, then print clearly labelled answers to Q1, Q2 and Q3
     _ -> hPutStrLn stderr "Usage: food-delivery <path-to-csv>"
