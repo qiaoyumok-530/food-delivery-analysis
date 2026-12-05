@@ -6,7 +6,7 @@ import System.Environment (getArgs)
 import System.IO (hPutStrLn, stderr)
 
 import Analysis 
-import Variant
+import Variant (myVariant, variantX, variantY)
 
 main :: IO ()
 main = do
@@ -22,13 +22,13 @@ main = do
       putStrLn("Skipped invalid rows: " ++ show skipped)
 
       putStrLn "\n=== Q1: Restaurant Demand and Orders by Payment Method ==="
-      putStrLn "Top 3 restaurants by order count"
+      putStrLn "Top 3 restaurants by order count: "
       mapM_ print (topRestaurants 3 orders)
 
-      putStrLn "Orders by Payment Method"
+      putStrLn "Orders by payment method: "
       mapM_ print (ordersByPayment orders)
 
-      putStrLn "=== Q2: Discount Analysis ==="
+      putStrLn "\n=== Q2: Discount Analysis ==="
       putStrLn "Total discount by offer type:"
       mapM_ print (discountTotals orders)
       putStrLn "Costliest discount offer:"
@@ -36,7 +36,7 @@ main = do
       putStrLn "Average discount per order:"
       print (averageDiscount orders)
 
-      putStrLn "=== Q3: Profitability Analysis ==="
+      putStrLn "\n=== Q3: Profitability Analysis ==="
       putStrLn "Total platform profit or loss:"
       print (totalProfit orders)
       putStrLn "Percentage of loss-making orders:"
@@ -45,6 +45,17 @@ main = do
       mapM_ print (topProfitRestaurants 3 orders)
 
       putStrLn("Recommendation: ")
+      putStrLn("I suggest reducing the 15% discount offer because it has the highest total discount cost of 29,939.70 rupee,")
+      putStrLn("while the platform currently faces a total loss of 34,051.85 rupee.")
+      putStrLn("Limiting this offer could help reduce expenses and improve overall profitability.")
+
+      putStrLn "\n=== Q5: Personal Variant ==="
+      putStrLn ("Variant Code: " ++ myVariant)
+      putStrLn "X3: Top 3 customers by number of orders: "
+      mapM_ print (variantX orders)
+      putStrLn "Y4: Total profit with 15 rupee surcharge: "
+      print (variantY orders)
+
       
       -- TODO: parse, then print clearly labelled answers to Q1, Q2 and Q3
     _ -> hPutStrLn stderr "Usage: food-delivery <path-to-csv>"

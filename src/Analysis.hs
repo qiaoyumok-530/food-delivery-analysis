@@ -197,6 +197,6 @@ topProfitRestaurants :: Int -> [Order] -> [(String, Double)]
 topProfitRestaurants n orders = topNBy (compDescKey snd) n (sortOn fst (groupAggregate restaurantId (sumCalc orderProfit) orders))
 
 -- | Profitability Suggestion -  In one or two sentences, suggest which single change (e.g. a higher commission, or limiting one offer type) would help profitability most, using your numbers.
--- I suggest reducing the 15% discount offer because it has the highest total discount cost of ₹29,939.70, 
--- while the platform currently faces a total loss of ₹34,051.85. 
+-- I suggest reducing the 15% discount offer because it has the highest total discount cost of 29,939.70 rupee, 
+-- while the platform currently faces a total loss of 34,051.85 rupee. 
 -- Limiting this offer could help reduce expenses and improve overall profitability.
