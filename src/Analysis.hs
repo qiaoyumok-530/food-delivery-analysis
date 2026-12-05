@@ -135,6 +135,9 @@ topRestaurants n orders = topNBy (compDescKey snd) n (sortOn fst (countBy restau
 ordersByPayment :: [Order] -> [(PaymentMethod, Int)]
 ordersByPayment orders = countBy paymentMethod orders
 
+-- ordersByPayment1 :: [Order] -> [(PaymentMethod, Int)]
+-- ordersByPayment1 orders = countBy (paymentMethod orders) orders
+
 -- ------------------------------------------------ Q2 The real cost of discounts
 
 -- | Discount amount for an order of the given Order Value.

@@ -10,7 +10,7 @@ module Variant
   ) where
 
 import Order
-    ( Order(paymentMethod, customerId), PaymentMethod(CashOnDelivery) )
+    ( Order(paymentMethod, customerId, orderValue), PaymentMethod(CashOnDelivery) )
 import Toolkit (topNBy, compDescKey, groupAggregate, sumCalc)
 import Data.List (sortOn)
 import Analysis (orderProfit)
@@ -27,7 +27,9 @@ variantX orders = topNBy (compDescKey snd) 3 (sortOn fst (groupAggregate custome
 
 -- A 15 rupee surcharge is added to the platform's revenue for every Cash on Delivery order.
 -- | Your Y task: the platform's total profit under your "what-if" policy.
+-- Live modification: Change the surcharge to 20 rupees, applied only to Cash on Delivery orders above 500 rupees.
 variantY :: [Order] -> Double
-variantY orders = sumCalc (\order -> if (paymentMethod order == CashOnDelivery) 
+variantY orders = sumCalc (\order -> if (paymentMethod order == CashOnDelivery)
   then orderProfit order + 15
   else orderProfit order) orders 
+

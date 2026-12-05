@@ -42,8 +42,5 @@ sumCalc funcToApply = sum . map funcToApply
 topNBy :: (a -> a -> Ordering) -> Int -> [a] -> [a]
 topNBy comparator n = take n . sortBy comparator
 
--- sortDesc :: Ord b => (a -> b) -> [a] -> [a]
--- sortDesc keyToSort = sortOn (Down . keyToSort)
-
 compDescKey :: Ord b => (a -> b) -> a -> a -> Ordering
 compDescKey key a b = compare (key b) (key a) -- compare in descending order
