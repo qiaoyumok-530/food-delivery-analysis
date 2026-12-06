@@ -7,6 +7,8 @@ import System.IO (hPutStrLn, stderr)
 
 import Analysis 
 import Variant (myVariant, variantX, variantY)
+import Data.List (elemIndex) -- search an element in a list & return its position
+import Data.Maybe (isNothing)
 
 main :: IO ()
 main = do
@@ -35,6 +37,25 @@ main = do
       print (costliestOffer orders)
       putStrLn "Average discount per order:"
       print (averageDiscount orders)
+      putStrLn "Unrecognised discount offers:"
+      case lines contents of
+        [] -> putStrLn "CSV file is empty"
+        headerLine:rowLines ->
+          case elemIndex "Discounts and Offers" (splitField headerLine) of -- find discount column
+            Nothing -> putStrLn "Discount column not found!"
+            Just index -> do
+              let unknownOffers =
+                    [ discountText
+                    | row <- rowLines 
+                    , not (null row) -- checks if row empty, ignore empty row
+                    , discountText <- take 1 (drop index (splitField row)) -- get discountText
+                    , isNothing (parseDiscount discountText)
+                    ]
+
+              if null unknownOffers
+                then putStrLn "None"
+                else mapM_ print unknownOffers
+
 
       putStrLn "\n=== Q3: Profitability Analysis ==="
       putStrLn "Total platform profit or loss:"

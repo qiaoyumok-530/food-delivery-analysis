@@ -7,6 +7,7 @@ module Analysis
     parseDiscount
   , parsePayment
   , parseOrders
+  , splitField
     -- * Q1 Restaurant demand
   , topRestaurants
   , ordersByPayment
