@@ -5,7 +5,20 @@ module Main (main) where
 import System.Environment (getArgs)
 import System.IO (hPutStrLn, stderr)
 
-import Analysis 
+import Analysis
+    ( parseDiscount,
+      parseOrders,
+      splitField,
+      collectUnknown,
+      extractDiscountOffers,
+      topRestaurants,
+      ordersByPayment,
+      discountTotals,
+      costliestOffer,
+      averageDiscount,
+      totalProfit,
+      lossPercentage,
+      topProfitRestaurants ) 
 import Variant (myVariant, variantX, variantY)
 
 main :: IO ()
@@ -16,10 +29,22 @@ main = do
       contents <- readFile path
       putStrLn ("Loaded " ++ show (length (lines contents)) ++ " lines from " ++ path)
       let (orders, skipped) = parseOrders contents
+          unknownOffers :: [String]
+          unknownOffers =
+            case lines contents of
+              [] -> []
+              (headerLine:rowLines) ->
+                let headers = splitField headerLine
+                    extracted = extractDiscountOffers headers rowLines
+                in collectUnknown parseDiscount extracted
 
-      putStrLn("Loaded" ++ show (length (lines contents)) ++ "lines from " ++ path)
+
       putStrLn("Successfully parsed orders: " ++ show(length orders))
       putStrLn("Skipped invalid rows: " ++ show skipped)
+      putStrLn "Unrecognised Discount Text:"
+      if null unknownOffers
+        then putStrLn "None"
+        else mapM_ (putStrLn . ("- " ++)) unknownOffers
 
       putStrLn "\n=== Q1: Restaurant Demand and Orders by Payment Method ==="
       putStrLn "Top 3 restaurants by order count: "
@@ -56,6 +81,4 @@ main = do
       putStrLn "Y4: Total profit with 15 rupee surcharge: "
       print (variantY orders)
 
-      
-      -- TODO: parse, then print clearly labelled answers to Q1, Q2 and Q3
     _ -> hPutStrLn stderr "Usage: food-delivery <path-to-csv>"

@@ -5,7 +5,10 @@
 module Analysis
   ( -- * Parsing
     parseDiscount
+  , collectUnknown
   , parsePayment
+  , splitField
+  , extractDiscountOffers
   , parseOrders
     -- * Q1 Restaurant demand
   , topRestaurants
@@ -52,6 +55,12 @@ parseDiscount discountText
   where 
     normalised = map toLower (unwords(words discountText))
 
+collectUnknown :: (String -> Maybe a) -> [String] -> [String]
+collectUnknown parser offers = [ offer | offer <- offers, 
+  case parser offer of
+    Nothing -> True
+    Just _ -> False]
+
 
 -- | "Credit Card" | "Digital Wallet" | "Cash on Delivery" (else Nothing).
 parsePayment :: String -> Maybe PaymentMethod
@@ -92,6 +101,13 @@ getFieldByName dataNeed allHeaders fieldsPerRow =
   case elemIndex dataNeed allHeaders of -- find position of a column using header name
     Just positionNum -> getRowField positionNum fieldsPerRow
     Nothing -> Nothing
+
+extractDiscountOffers :: [String] -> [String] -> [String]
+extractDiscountOffers headers rows =
+  [ offer
+  | row <- rows
+  , Just offer <- [getFieldByName "Discounts and Offers" headers (splitField row)]
+  ]
 
 parseOrderRow :: [String] -> [String] -> Maybe Order
 parseOrderRow allHeaders perRow 
@@ -135,9 +151,6 @@ topRestaurants n orders = topNBy (compDescKey snd) n (sortOn fst (countBy restau
 ordersByPayment :: [Order] -> [(PaymentMethod, Int)]
 ordersByPayment orders = countBy paymentMethod orders
 
--- ordersByPayment1 :: [Order] -> [(PaymentMethod, Int)]
--- ordersByPayment1 orders = countBy (paymentMethod orders) orders
-
 -- ------------------------------------------------ Q2 The real cost of discounts
 
 -- | Discount amount for an order of the given Order Value.
@@ -165,7 +178,7 @@ ordersWithDiscount :: [Order] -> [(Discount, Double)]
 ordersWithDiscount orders = map (\order -> ( discountOffer order, discountAmount (orderValue order) (discountOffer order))) (discountedOrderList orders)
 
 discountTotals :: [Order] -> [(Discount, Double)]
-discountTotals orders = sortOn fst(groupAggregate fst (sumCalc snd) (ordersWithDiscount orders)) -- sorts discount first 
+discountTotals orders = groupAggregate fst (sumCalc snd) (ordersWithDiscount orders)
 
 -- | The offer type with the largest total discount (Nothing if none).
 costliestOffer :: [Order] -> Maybe (Discount, Double)
@@ -195,8 +208,3 @@ lossPercentage orders = average (\order -> if orderProfit order < 0 then 100 els
 --   ties broken by Restaurant ID ascending.
 topProfitRestaurants :: Int -> [Order] -> [(String, Double)]
 topProfitRestaurants n orders = topNBy (compDescKey snd) n (sortOn fst (groupAggregate restaurantId (sumCalc orderProfit) orders))
-
--- | Profitability Suggestion -  In one or two sentences, suggest which single change (e.g. a higher commission, or limiting one offer type) would help profitability most, using your numbers.
--- I suggest reducing the 15% discount offer because it has the highest total discount cost of 29,939.70 rupee, 
--- while the platform currently faces a total loss of 34,051.85 rupee. 
--- Limiting this offer could help reduce expenses and improve overall profitability.

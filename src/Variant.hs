@@ -10,7 +10,7 @@ module Variant
   ) where
 
 import Order
-    ( Order(paymentMethod, customerId, orderValue), PaymentMethod(CashOnDelivery) )
+    ( Order(paymentMethod, customerId), PaymentMethod(CashOnDelivery) )
 import Toolkit (topNBy, compDescKey, groupAggregate, sumCalc)
 import Data.List (sortOn)
 import Analysis (orderProfit)

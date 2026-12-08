@@ -66,6 +66,10 @@ data Discount
 ------------------------------------------------------------------------------------
 
 Section 2
+
+    collectUnknown :: (String -> Maybe a) -> [String] -> [String]
+    # Returns the original strings that the given parser cannot recognise.
+
     splitField :: String -> [String]
     # Splits a single row of data into a list that contains all the fields belongs to that order.
 
@@ -79,6 +83,10 @@ Section 2
     parseOrderRow :: [String] -> [String] -> Maybe Order
     # Returns an Order by using a list of headers and a list of fields, returning Nothing if the list of fields contain invalid data.
     # Helper functions required: getFieldByName, parsePayment, parseDiscount
+
+    extractDiscountOffers :: [String] -> [String] -> [String]
+    # Extracts the discount offer text from each CSV data row using the column headers.
+    # Helper functions required: getRowField, getFieldByName
 
     parseOrders :: String -> ([Order], Int)
     # Parses the entire CSV text into a list of valid orders and returns the number of invalid data rows skipped.
