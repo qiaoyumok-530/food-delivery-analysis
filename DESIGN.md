@@ -66,6 +66,18 @@ data Discount
 ------------------------------------------------------------------------------------
 
 Section 2
+    trim :: String -> String
+    # Removes whitespace at the beginning and end of a string.
+
+    parseDouble :: String -> Maybe Double 
+    # Converts text into a Double and rejects invalid number
+
+    parsePercent :: String -> Maybe Double
+    # Ensures the numbers are in the range of 0 - 100 
+
+    parseNonNegative :: String -> Maybe Double
+    # Rejects invalid numbers and numbers less than 0 
+
     splitField :: String -> [String]
     # Splits a single row of data into a list that contains all the fields belongs to that order.
 
@@ -75,6 +87,9 @@ Section 2
     getFieldByName :: String -> [String] -> [String] -> Maybe String
     # Returns the particular field according to the header from a field list by using the header, returning Nothing if there is no such field.
     # Helper functions required: getRowField
+
+    parseNonEmpty :: String -> Maybe String 
+    # # Returns Nothing if the string is empty or contains only whitespace.
 
     parseOrderRow :: [String] -> [String] -> Maybe Order
     # Returns an Order by using a list of headers and a list of fields, returning Nothing if the list of fields contain invalid data.
