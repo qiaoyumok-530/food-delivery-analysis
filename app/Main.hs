@@ -20,6 +20,8 @@ import Analysis
       lossPercentage,
       topProfitRestaurants ) 
 import Variant (myVariant, variantX, variantY)
+import Data.List (elemIndex) -- search an element in a list & return its position
+import Data.Maybe (isNothing)
 
 main :: IO ()
 main = do

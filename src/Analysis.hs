@@ -27,13 +27,40 @@ module Analysis
 
 import Order
 import Toolkit (topNBy, countBy, compDescKey, groupAggregate, sumCalc, average)
-import Data.Char (isDigit, toLower)
-import Data.List (elemIndex)
-import Data.List (sortOn)
+import Data.Char (isDigit, toLower, isSpace)
+import Data.List (elemIndex, sortOn, dropWhileEnd)
 import Data.Maybe (isNothing, listToMaybe)
 import Text.Read (readMaybe)
 
 -- ---------------------------------------------------------------- Parsing
+-- Removes whitespace at the start and end
+trim :: String -> String
+trim text = dropWhileEnd isSpace (dropWhile isSpace text)
+
+-- must be a valid number 
+parseDouble :: String -> Maybe Double 
+parseDouble numberText =
+  case readMaybe numberText of
+    Nothing -> Nothing
+    Just number
+      | isNaN number || isInfinite number -> Nothing
+      | otherwise -> Just number
+
+-- reject negative numbers and numbers larger than 100
+parsePercent :: String -> Maybe Double
+parsePercent text =
+  case parseDouble text of
+    Just n
+      | n >= 0 && n <= 100 -> Just n
+    _ -> Nothing
+
+-- rejects negative numbers only
+parseNonNegative :: String -> Maybe Double
+parseNonNegative text =
+  case parseDouble text of
+    Just n
+      | n >= 0 -> Just n
+    _ -> Nothing
 
 -- | "" / "None" -> Just NoDiscount; "10%" / "5% on App" -> Just (Percent 5);
 --   "50 off Promo" -> Just (Flat 50); anything unrecognised -> Nothing.
@@ -44,12 +71,12 @@ parseDiscount discountText
   | otherwise =
       case break (=='%') normalised of -- break the discount text into 2 parts, first without %, second with % 
         (number, '%':_) ->
-          Percent <$> readMaybe number -- percent becomes the number in the front part
+          Percent <$> parsePercent number -- percent becomes the number in the front part
 
         (remainingText, _) -> -- if no %
           case words remainingText of
             number:"off":_ -> -- there's an off word inside the discount text
-              Flat <$> readMaybe number -- number becomes flat discount
+              Flat <$> parseNonNegative number -- number becomes flat discount
 
             _ -> Nothing -- Nothing if no off word
   where 
@@ -65,11 +92,12 @@ collectUnknown parser offers = [ offer | offer <- offers,
 -- | "Credit Card" | "Digital Wallet" | "Cash on Delivery" (else Nothing).
 parsePayment :: String -> Maybe PaymentMethod
 parsePayment paymentText = 
-  case paymentText of
-    "Credit Card" -> Just CreditCard
-    "Digital Wallet" -> Just DigitalWallet
-    "Cash on Delivery" -> Just CashOnDelivery
+  case normalised of
+    "credit card" -> Just CreditCard
+    "digital wallet" -> Just DigitalWallet
+    "cash on delivery" -> Just CashOnDelivery
     _ -> Nothing
+  where normalised = map toLower (unwords(words paymentText))
 
 -- | Parse the WHOLE CSV text (including the header row).
 --   Locate columns by their header NAME, not by a fixed position.
@@ -87,12 +115,11 @@ splitField row =
     [] -> [field]
     (_:rest) -> field : splitField rest
 
-
 -- Second: Retrieve the specific field from a row
 getRowField :: Int -> [String] -> Maybe String
 getRowField positionNum row =
   case drop positionNum row of
-    (field:_) -> Just field
+    (field:_) -> Just (trim field)
     [] -> Nothing
 
 -- Third: Retrive field using its header name
@@ -109,31 +136,38 @@ extractDiscountOffers headers rows =
   , Just offer <- [getFieldByName "Discounts and Offers" headers (splitField row)]
   ]
 
+parseNonEmpty :: String -> Maybe String -- ensures no empty data parse in
+parseNonEmpty text
+  | null cleaned = Nothing
+  | otherwise = Just cleaned
+  where
+    cleaned = trim text
+
 parseOrderRow :: [String] -> [String] -> Maybe Order
 parseOrderRow allHeaders perRow 
   | length allHeaders /= length perRow = Nothing
   | otherwise =
     Order
-      <$> getFieldByName "Order ID" allHeaders perRow
-      <*> getFieldByName "Customer ID" allHeaders perRow
-      <*> getFieldByName "Restaurant ID" allHeaders perRow
-      <*> getFieldByName "Order Date and Time" allHeaders perRow
-      <*> getFieldByName "Delivery Date and Time" allHeaders perRow
-      <*> (getFieldByName "Order Value" allHeaders perRow >>= readMaybe)
-      <*> (getFieldByName "Delivery Fee" allHeaders perRow >>= readMaybe)
+      <$> (getFieldByName "Order ID" allHeaders perRow >>= parseNonEmpty)
+      <*> (getFieldByName "Customer ID" allHeaders perRow >>= parseNonEmpty)
+      <*> (getFieldByName "Restaurant ID" allHeaders perRow >>= parseNonEmpty)
+      <*> (getFieldByName "Order Date and Time" allHeaders perRow >>= parseNonEmpty)
+      <*> (getFieldByName "Delivery Date and Time" allHeaders perRow >>= parseNonEmpty)
+      <*> (getFieldByName "Order Value" allHeaders perRow >>= parseNonNegative)
+      <*> (getFieldByName "Delivery Fee" allHeaders perRow >>= parseNonNegative)
       <*> (getFieldByName "Payment Method" allHeaders perRow >>= parsePayment)
       <*> (getFieldByName "Discounts and Offers" allHeaders perRow >>= parseDiscount)
-      <*> (getFieldByName "Commission Fee" allHeaders perRow >>= readMaybe)
-      <*> (getFieldByName "Payment Processing Fee" allHeaders perRow >>= readMaybe)
-      <*> (getFieldByName "Refunds/Chargebacks" allHeaders perRow >>= readMaybe)
+      <*> (getFieldByName "Commission Fee" allHeaders perRow >>= parseNonNegative)
+      <*> (getFieldByName "Payment Processing Fee" allHeaders perRow >>= parseNonNegative)
+      <*> (getFieldByName "Refunds/Chargebacks" allHeaders perRow >>= parseNonNegative)
     
 parseOrders :: String -> ([Order], Int)
 parseOrders dataset =
    case lines dataset of
     [] -> ([], 0)
     headerLine:rowLines ->
-      let allHeaders =splitField headerLine
-          nonBlankRows = filter (not . null) rowLines
+      let allHeaders = map trim (splitField headerLine)
+          nonBlankRows = filter (not . null . trim) rowLines
           results = map (parseOrderRow allHeaders . splitField) nonBlankRows
           validOrders = [order | Just order <- results]
           skippedRow = length (filter isNothing results)
