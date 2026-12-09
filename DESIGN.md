@@ -203,7 +203,9 @@ parseOrders :: String -> ([Order], Int)
     |
     +-- splitField :: String -> [String]
     |       |
-    |      break
+    |       +-- go
+    |       +-- reverse
+    |       +-- null
     |
     +-- filter
     |

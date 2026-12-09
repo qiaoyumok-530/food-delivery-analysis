@@ -216,15 +216,7 @@ discountAmount value discount =
     Percent p -> value * p / 100
     Flat x -> x
     NoDiscount -> 0.0 
-
--- | Total discount amount per offer type (excluding NoDiscount),
---   sorted by Discount.
--- discountTotals :: [Order] -> [(Discount, Double)]
--- discountTotals orders = 
---   groupAggregate fst (sumCalc snd) ordersWithDiscount
---     where
---       filteredOrders = filter ((/= NoDiscount) . discountOffer) orders
---       ordersWithDiscount = map (\order -> ( discountOffer order, discountAmount (orderValue order) (discountOffer order))) filteredOrders
+    
 -- Helper function
 discountedOrderList :: [Order] -> [Order]
 discountedOrderList orders = filter ((/= NoDiscount) . discountOffer) orders
