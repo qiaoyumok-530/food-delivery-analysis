@@ -11,7 +11,7 @@ data Order = Order
   , discount :: String
   } deriving (Show)
 
--- a) Correct CSV splitting using commas instead of words
+-- a) Split CSV fields using commas instead of words
 splitCSV :: String -> [String]
 splitCSV [] = [""]
 splitCSV (',':xs) = "" : splitCSV xs
