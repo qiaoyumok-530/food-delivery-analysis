@@ -77,11 +77,11 @@ Section 2
     # Converts text into a Double and rejects invalid number, NaN and infinity.
 
     parsePercent :: String -> Maybe Double
-    # Ensures the numbers are in the range of 0 - 100 
+    # Ensures the numbers are in the range of 0 - 100.
     # Helper functions required: parseDouble
 
     parseNonNegative :: String -> Maybe Double
-    # Rejects invalid numbers and numbers less than 0 
+    # Rejects invalid numbers and numbers less than 0.
     # Helper functions required: parseDouble
 
     splitField :: String -> [String]
@@ -222,6 +222,11 @@ parseOrders :: String -> ([Order], Int)
     |       |               +-- trim :: String -> String
     |       |
     |       +-- parsePayment :: String -> Maybe PaymentMethod
+    |       |       |
+    |       |       +-- map
+    |       |       +-- toLower
+    |       |       +-- words
+    |       |       +-- unwords
     |       |
     |       +-- parseDiscount :: String -> Maybe Discount
     |       |       |
@@ -262,8 +267,6 @@ parseOrders :: String -> ([Order], Int)
     |
     v
 ([Order], Int)
-    |
-   fst
     |
     v
  [Order]
