@@ -20,8 +20,7 @@ import Analysis
       lossPercentage,
       topProfitRestaurants ) 
 import Variant (myVariant, variantX, variantY)
-import Data.List (elemIndex) -- search an element in a list & return its position
-import Data.Maybe (isNothing)
+import Text.Printf (printf)
 
 main :: IO ()
 main = do
@@ -71,10 +70,23 @@ main = do
       putStrLn "Top 3 restaurants by total profit:"
       mapM_ print (topProfitRestaurants 3 orders)
 
-      putStrLn("Recommendation: ")
-      putStrLn("I suggest reducing the 15% discount offer because it has the highest total discount cost of 29,939.70 rupee,")
-      putStrLn("while the platform currently faces a total loss of 34,051.85 rupee.")
-      putStrLn("Limiting this offer could help reduce expenses and improve overall profitability.")
+      putStrLn "\nRecommendation:"
+      case costliestOffer orders of
+        Just (discount, amount) -> do
+          putStr "I suggest reviewing the "
+          putStr (show discount)
+          printf " discount offer because it has the highest total discount cost of %.2f.\n" amount
+        Nothing ->
+          putStrLn "There are no discount offers available for comparison."
+      let currentProfit = totalProfit orders
+      case compare currentProfit 0 of
+        GT ->
+          printf "The platform currently generates a total profit of %.2f.\n" currentProfit
+        LT ->
+          printf "The platform currently faces a total loss of %.2f.\n" (abs currentProfit)
+        EQ ->
+          putStrLn "The platform currently breaks even."
+      putStrLn "Reviewing promotional expenses could help maintain financial sustainability while keeping discounts attractive to customers."
 
       putStrLn "\n=== Q5: Personal Variant ==="
       putStrLn ("Variant Code: " ++ myVariant)

@@ -107,13 +107,34 @@ parsePayment paymentText =
 
 -- I decide to have a helper function to parse each row
 -- First: Split data row
+
 splitField :: String -> [String]
-splitField [] = [""]
-splitField row = 
-  let (field, remaining) = break (== ',') row
-  in case remaining of 
-    [] -> [field]
-    (_:rest) -> field : splitField rest
+splitField = go False [] []
+  where
+    go :: Bool -> String -> [String] -> String -> [String]
+    go _ current fields [] =
+      reverse (reverse current : fields)
+
+    go inQuotes current fields (c:cs)
+      | c == '"' =
+          if inQuotes
+            then
+              case cs of
+                ('"':rest) ->
+                  go True ('"':current) fields rest
+                _ ->
+                  go False current fields cs
+            else
+              if null current
+                then go True current fields cs
+                else go False (c:current) fields cs
+
+      | c == ',' && not inQuotes =
+          go False [] (reverse current : fields) cs
+
+      | otherwise =
+          go inQuotes (c:current) fields cs
+
 
 -- Second: Retrieve the specific field from a row
 getRowField :: Int -> [String] -> Maybe String
@@ -190,9 +211,9 @@ ordersByPayment orders = countBy paymentMethod orders
 -- | Discount amount for an order of the given Order Value.
 --   Percent p -> value * p / 100;  Flat x -> x;  NoDiscount -> 0.
 discountAmount :: Double -> Discount -> Double
-discountAmount orderValue discount = 
+discountAmount value discount = 
   case discount of
-    Percent p -> orderValue * p / 100
+    Percent p -> value * p / 100
     Flat x -> x
     NoDiscount -> 0.0 
 

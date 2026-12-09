@@ -74,38 +74,42 @@ Section 2
     # Removes whitespace at the beginning and end of a string.
 
     parseDouble :: String -> Maybe Double 
-    # Converts text into a Double and rejects invalid number
+    # Converts text into a Double and rejects invalid number, NaN and infinity.
 
     parsePercent :: String -> Maybe Double
     # Ensures the numbers are in the range of 0 - 100 
+    # Helper functions required: parseDouble
 
     parseNonNegative :: String -> Maybe Double
     # Rejects invalid numbers and numbers less than 0 
+    # Helper functions required: parseDouble
 
     splitField :: String -> [String]
     # Splits a single row of data into a list that contains all the fields belongs to that order.
 
     getRowField :: Int -> [String] -> Maybe String
     # Returns a particular item from a field list that is needed by using the column number.
+    # Helper functions required: trim
 
     getFieldByName :: String -> [String] -> [String] -> Maybe String
     # Returns the particular field according to the header from a field list by using the header, returning Nothing if there is no such field.
-    # Helper functions required: getRowField
+    # Helper functions required: elemIndex, getRowField
 
     parseNonEmpty :: String -> Maybe String 
     # # Returns Nothing if the string is empty or contains only whitespace.
+    # Helper functions required: trim
 
     parseOrderRow :: [String] -> [String] -> Maybe Order
     # Returns an Order by using a list of headers and a list of fields, returning Nothing if the list of fields contain invalid data.
-    # Helper functions required: getFieldByName, parsePayment, parseDiscount
+    # Helper functions required: getFieldByName, parseNonEmpty, parseNonNegative, parsePayment, parseDiscount
 
     extractDiscountOffers :: [String] -> [String] -> [String]
     # Extracts the discount offer text from each CSV data row using the column headers.
-    # Helper functions required: getRowField, getFieldByName
+    # Helper functions required: getFieldByName, splitField
 
     parseOrders :: String -> ([Order], Int)
     # Parses the entire CSV text into a list of valid orders and returns the number of invalid data rows skipped.
-    # Helper functions required: splitField, parseOrderRow
+    # Helper functions required: splitField, parseOrderRow, trim
 
     parsePayment :: String -> Maybe PaymentMethod
     # Converts the payment method text into its corresponding PaymentMethod, returning Nothing for unrecognised text.
@@ -214,21 +218,47 @@ parseOrders :: String -> ([Order], Int)
     |       |       +-- elemIndex
     |       |       +-- getRowField :: Int -> [String] -> Maybe String
     |       |               |
-    |       |              drop
-    |       |
-    |       +-- readMaybe
+    |       |               +-- drop
+    |       |               +-- trim :: String -> String
     |       |
     |       +-- parsePayment :: String -> Maybe PaymentMethod
     |       |
     |       +-- parseDiscount :: String -> Maybe Discount
-    |               |
-    |               +-- break
-    |               +-- words
-    |               +-- readMaybe
+    |       |       |
+    |       |       +-- break
+    |       |       +-- words
+    |       |       +-- map
+    |       |       +-- toLower
+    |       |       +-- unwords
+    |       |       +-- any
+    |       |       +-- isDigit
+    |       |       +-- parsePercent
+    |       |       |       |
+    |       |       |       +-- parseDouble
+    |       |       |               |
+    |       |       |               +-- readMaybe
+    |       |       |               +-- isNaN
+    |       |       |               +-- isInfinite
+    |       |       |
+    |       |       +-- parseNonNegative
+    |       |               |
+    |       |               +-- parseDouble
+    |       |                       |
+    |       |                       +-- readMaybe
+    |       |                       +-- isNaN
+    |       |                       +-- isInfinite
+    |       |
+    |       +-- parseNonEmpty :: String -> Maybe String 
+    |       |       |
+    |       |       +-- trim :: String -> String
+    |       |
+    |       +-- parseNonNegative :: String -> Maybe Double
     |
     +-- length
     |
     +-- isNothing
+    |
+    +-- trim :: String -> String
     |
     v
 ([Order], Int)
@@ -344,12 +374,13 @@ parseOrders :: String -> ([Order], Int)
 Section 4
 How you will turn each "Discounts and Offers" text into a discount amount
 Step 1: Parse the discount text into a Discount type
-1. If the text is "None" or empty, it is NoDiscount
-2. Check whether the discount text contains a number, if not returns Nothing
-3. If yes, check whether the number is followed by a % character.
-4. If there is a '%' after the number, it is Percent.
-5. If there is an "off" keyword, it is Flat.
-6. If the text contains neither a '%' nor "off", returns Nothing
+1. Converts the text to lowercase
+2. Removes extra whitespace at the beginning, end and between words.
+3. Returns NoDiscount if the text is empty or "none"
+4. Checks whether the text contains at leasr one digit. If not, returns Nothing.
+5. Checks for %. If found, parses the number and validates that it is between 0 and 100.
+6. Otherwise, checks whether the text contains the word "off". If found, parses thenumber and rejects negative values.
+7. Returns Nothing if neither supported format is found.
 Step 2: Calculate the actual discount amount
 Discount Type:
 1. Percent: Order Value * Percent value / 100
